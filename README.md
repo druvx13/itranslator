@@ -1,95 +1,75 @@
-# Itranslator Online — ITRANS ⇄ Devanagari
+# Itranslator Online — ITRANS ⇄ Devanagari (static re-implementation)
 
-A fully **static, server-free** re-implementation of the *Itranslator* Sanskrit
-transliteration software published by Omkarananda Ashram Himalayas
-(https://www.oah.in/Sanskrit/Itranslt.html), reverse-engineered into a plain
-**HTML + CSS + JavaScript** web app.
-
-The original shipped as Windows executables (Itranslator 99 / Itranslator 2003).
-This project reproduces its conversion behaviour in the browser: no server, no
-build step, no network access — clone (or download) and open.
+**Source:** https://www.oah.in/Sanskrit/Itranslt.html (Omkarananda Ashram Himalayas)
+**Archived / reverse-engineered:** 2026-12-02
 
 ## Run it
 
-Open **`index.html`** in any modern browser. That is the whole installation.
+Open **`index.html`** in any modern browser — that is the whole installation.
+It is a single, fully self-contained static file (345 KB): no server, no build
+step, no network access. Works from `file://`, from GitHub Pages, or from any
+static host.
 
-`index.html` is a single self-contained file (engine, UI code and both fonts
-embedded), generated from the `src/` files. If it is not present yet (fresh
-clone before CI ran) or you changed the sources, rebuild it:
+## What it is
 
-```sh
-pip install fonttools brotli
-mkdir -p src/fonts-raw
-# fetch the two original fonts (Sanskrit 2003 + PaITur) — see credits below
-cd src && python3 build.py --make-fonts
-```
-
-For development, `src/shell.html` + `src/fonts.css` + the JS files can be
-opened/edited directly; `python3 src/build.py --linked` writes a root
-`index.html` that references those separate files.
-
-## Features
+A reverse-engineering of the original *Itranslator* Windows software
+(Itranslator 99 / Itranslator 2003) as a plain HTML + CSS + JavaScript web app:
 
 - **ITRANS 5.30 → Devanagari (Unicode)**, rendered with the original
-  **Sanskrit 2003** font (embedded as a base64 `@font-face`, works offline).
-- **ITRANS 5.30 → IAST** (Roman with diacritics, e.g. `raama` → `rāma`) and
-  **→ plain Roman**, using the embedded **PaITur** font.
-- The original program's exact behaviours:
-  - alternate codes `kSa` / `ksha` → क्ष, `GY` / `j~n` → ज्ञ, `SRI` → श्री, `AUM` / `OM` → ॐ
-  - vocalic vowels `RRi / RRI / LLi / LLI`, avagraha `.a` → ऽ
-  - `M` anusvāra / `H` visarga, nukta consonants (`q`, `G`, etc.)
-  - `{}` blocks ligature formation (virama + ZWNJ)
-  - `##English text##` toggles ITRANS off/on; `#sanskrit` language markers
-  - danda `|` / double danda `||`, Devanagari digits, Vedic accents
-- Live conversion as you type, reference tables built in, file open/save
-  (File Reader / download), HTML export of the output.
-- Responsive single-column layout, works from `file://` with no network.
+  **Sanskrit 2003** font (embedded as base64 woff2 so output matches the
+  original program, offline).
+- **ITRANS 5.30 → Roman transliteration** and **→ IAST** with diacritics
+  (PaITur font embedded).
+- The original program's behaviours: `kSa`/`ksha` क्ष, `GY`/`j~n` ज्ञ, `SRI` श्री,
+  `AUM`/`OM` ॐ, vocalic `RRi`/`RRI`/`LLi`/`LLI`, avagraha `.a`, `M`/`H`,
+  nukta consonants, `{}` ligature blocking, `##…##` English toggles,
+  `#sanskrit` language markers, danda `|`/`||`, Devanagari digits, Vedic
+  accents, live conversion, file open/save, HTML export, built-in reference
+  tables.
 
-## Layout
+Verified conversions: `raama` → राम, `saMskRRita` → संस्कृत, `vidyA` → विद्या,
+`kSa` → क्ष्, `GYaana` → ज्ञान, `SRI` → श्री.
 
-```
-index.html              the app — one self-contained file (generated; fonts + code embedded)
-src/shell.html          HTML + CSS shell, links fonts.css, engine, app.js
-src/fonts.css           @font-face rules with base64 woff2 data URIs (generated)
-src/itrans-engine.js    ITRANS 5.30 → Unicode converter (table-driven)
-src/app.js              UI logic: live conversion, reference tables, file I/O, export
-src/build.py            builder: --make-fonts / --linked / default (inlined single file)
-src/engine-test.js      Node smoke tests:  node src/engine-test.js
-.github/workflows/build.yml   CI: fetches fonts, tests engine, builds, commits index.html
-```
+## Repo layout
 
-The build CI fetches the two fonts from byte-identical public mirrors
-(md5-verified), embeds them, and commits `index.html` + `src/fonts.css` —
-so the repo always carries the runnable single-file app.
+| Path | Contents |
+| --- | --- |
+| `index.html` | The app — the single self-contained file |
+| `dump/` | Everything else that was downloaded from oah.in (archive) |
+
+### What lives in `dump/`
+
+| Path | Contents |
+| --- | --- |
+| `dump/Itranslt.html` | Main Itranslator page of oah.in |
+| `dump/itranslator99.htm`, `dump/itranslator2003.htm` | Version download pages |
+| `dump/i99beta.htm`, `dump/i2003beta.htm` | Beta version pages |
+| `dump/files/` | All original programs: `Itranslator99.exe`, `Itranslator2003.exe`, `Itranslator98.exe`, beta builds, plus all 15 font/utility zips |
+| `dump/extracted/` | Contents extracted from the installers — `Sanskrit2003.ttf`, `Sanskrit99.ttf`, DLLs, CHM help files |
+| `dump/help2003/` | Complete Itranslator 2003 help documentation (29 HTML pages + images) |
+| `dump/help99/` | Itranslator 99 help pages |
+| `dump/img/`, `dump/images/` | All site graphics (screenshots, logos, keyboard charts) |
+| `dump/fonts/` | Fonts as installable TTF + web-ready woff2 (Sanskrit2003, PaITur family) |
+| `dump/itrans-data/` | Canonical ITRANS mapping tables (TSV) + reference JS engine from the ITRANS author |
+| `dump/itrans-spec/` | ITRANS 5.3x specification pages and encoding-table images from aczoom.com |
+| `dump/sayings.js`, `dump/Vidya_Prabodhini/…` | Supporting site assets referenced by the pages |
+| `dump/README.md` | Original archive notes |
 
 ## Reverse-engineering notes
 
-The conversion engine is rebuilt from the ITRANS author's published
+The conversion engine was rebuilt from the ITRANS author's published
 table-driven algorithm (longest-match tokenization; consonant-context state
-machine that injects virama / end-word vowels; vowel → matra substitution;
-`{}` = virama + ZWNJ; `##` toggles). Itranslator-specific alternate codes
-(`kSa`, `ksha`, …) were added on top. Verified conversions:
-
-| ITRANS | Devanagari | IAST |
-| --- | --- | --- |
-| `raama` | राम | rāma |
-| `saMskRRita` | संस्कृत | saṃskṛta |
-| `vidyA` | विद्या | vidyā |
-| `kSa` | क्ष् | — |
-| `GYaana` | ज्ञान | jñāna |
-| `SRI` | श्री | śrī |
-| `AUM` | ॐ | — |
+machine that injects virama/end-word-vowel; vowel→matra substitution;
+`{}` = virama+ZWNJ; `##` toggles) and verified against the original help
+documentation shipped in `dump/`. Alternate Itranslator codes (`kSa`, `ksha`)
+were added to the vocabulary.
 
 ## Credits & licenses
 
-- **ITRANS 5.30 encoding, mapping tables and reference engine** —
-  © 1991–2001 Avinash Chopde, MIT license
-  (https://aczoom.com/itrans, https://github.com/avinash311/itrans).
-  `src/itrans-engine.js` is an adaptation of that table-driven algorithm.
-- **Itranslator 99 / Itranslator 2003 software, the Sanskrit 2003 and PaITur
-  fonts** — © Omkarananda Ashram Himalayas, free software, redistributed as
-  downloaded from their site (embedded in `src/fonts.css`; the CI fetches them
-  from byte-identical mirrors: `sanskrit-lexicon/avlinks`,
-  `asianlegacylibrary/asianlegacylibrary-wp`).
+- ITRANS 5.30 encoding © 1991–2001 Avinash Chopde (aczoom.com/itrans) —
+  mapping tables and reference engine, MIT license.
+- Itranslator software & Sanskrit 2003 / Sanskrit 99 / PaITur fonts ©
+  Omkarananda Ashram Himalayas — free software, redistributed here as
+  downloaded from their site.
 - This re-implementation is offered for preservation and interoperability of
   the original tool.
