@@ -1,0 +1,3 @@
+src/fonts-raw/
+*.woff2
+__pycache__/
